@@ -1,0 +1,154 @@
+{
+  "id": "11",
+  "name": "Stream Processing Engine",
+  "tagline": "Event-time tumbling/sliding windows with per-partition watermarks, lateness routing, idle partitions and transactional checkpoints",
+  "track": "storage",
+  "track_order": 5,
+  "stack": "Python 3.11+ · SQLite",
+  "language": "python",
+  "loc_budget": 950,
+  "src": [
+    "src/streamwin"
+  ],
+  "prd": "claudeprojects/11_stream_processing_engine.pdf",
+  "commands": {
+    "test": [
+      "{python}",
+      "-m",
+      "pytest",
+      "-q"
+    ],
+    "demo": [
+      "{python}",
+      "-m",
+      "streamwin",
+      "demo"
+    ],
+    "bench": [
+      "{python}",
+      "benchmarks/bench.py",
+      "--quick"
+    ]
+  },
+  "requirements": [
+    {
+      "id": "FR-01",
+      "priority": "P0",
+      "title": "Ingest partitioned events (id, key, ts, value); validate; track source offsets; arrival order",
+      "tests": [
+        "T01",
+        "T05"
+      ]
+    },
+    {
+      "id": "FR-02",
+      "priority": "P0",
+      "title": "Tumbling + sliding half-open event-time windows; keyed count/sum; monotonic per-partition/global WM",
+      "tests": [
+        "T01",
+        "T02",
+        "T03"
+      ]
+    },
+    {
+      "id": "FR-03",
+      "priority": "P0",
+      "title": "Finalize at WM >= end + lateness; late-event output beyond it; optional preliminary updates",
+      "tests": [
+        "T02",
+        "T03"
+      ]
+    },
+    {
+      "id": "FR-04",
+      "priority": "P0",
+      "title": "Atomic SQLite checkpoint of offsets + WM + state + outputs; restore and replay; deterministic window keys",
+      "tests": [
+        "T04"
+      ]
+    },
+    {
+      "id": "FR-05",
+      "priority": "P1",
+      "title": "Event-id dedup with bounded retention, idle/end signals, state metrics, malformed side output",
+      "tests": [
+        "T05",
+        "T03"
+      ]
+    }
+  ],
+  "tests": {
+    "T01": "Boundary events (0, 59, 60): half-open tumbling and overlapping sliding windows vs oracle",
+    "T02": "Out-of-order inside lateness accepted; after finalization routed late; no reopen; WM never decreases",
+    "T03": "Unseen partition stalls WM; idle marker unblocks; returning partition can't move WM back; EOF flushes; stalled trace vs oracle",
+    "T04": "Crash before/after checkpoint at 7 cut points; restore + replay gives identical rows and no duplicate window keys",
+    "T05": "Duplicate ids within retention, malformed events counted + side output, state cap fails visibly, config validation"
+  },
+  "milestones": [
+    {
+      "id": "M1",
+      "title": "Event parser, tumbling windows and reference oracle",
+      "requirements": [
+        "FR-01"
+      ]
+    },
+    {
+      "id": "M2",
+      "title": "Sliding windows, watermark/late policy, multi-partition state",
+      "requirements": [
+        "FR-02",
+        "FR-03"
+      ]
+    },
+    {
+      "id": "M3",
+      "title": "Checkpoint/replay, idle handling and benchmarks",
+      "requirements": [
+        "FR-04",
+        "FR-05"
+      ]
+    }
+  ],
+  "demo_script": [
+    "python -m streamwin demo",
+    "Ordered + out-of-order events; unseen partition blocks the watermark",
+    "Idle marker advances it; a too-late event goes to the late output",
+    "Kill mid-stream, restore from the checkpoint, replay: output identical to an uninterrupted run and the oracle"
+  ],
+  "interview": [
+    {
+      "q": "Event time vs processing time?",
+      "a": "Event time is when the event happened (in the record); processing time is when the engine sees it. Windows on event time give correct results despite delays and reordering."
+    },
+    {
+      "q": "What is a watermark?",
+      "a": "The engine's assertion that no more events older than WM are expected. Here WM = min over active partitions of (max seen ts - disorder bound), never decreasing."
+    },
+    {
+      "q": "Why can one partition stall everything?",
+      "a": "The global watermark is a minimum; a silent partition holds it back. Idle detection excludes it, at the risk of its late data becoming late events."
+    },
+    {
+      "q": "How do you get exactly-once output here?",
+      "a": "Atomically commit source offsets, operator state and deterministic outputs in one transaction, then replay from committed offsets; external sinks need idempotent keys or 2PC."
+    },
+    {
+      "q": "What does allowed lateness trade?",
+      "a": "Longer lateness keeps more window state open and delays final results, but drops fewer late events."
+    }
+  ],
+  "integrations": [
+    "04 Mini Kafka as a replayable source adapter",
+    "08 Mini Spark as the batch comparison"
+  ],
+  "limitations": [
+    "Single logical operator; no distributed barriers, joins, session windows or retractions",
+    "Exactly-once only within the local SQLite sink"
+  ],
+  "problem": "Real event streams arrive late, out of order and sometimes twice. This engine separates event time from processing time with per-partition watermarks, windowed aggregation, lateness routing and checkpoints that commit atomically with the output.",
+  "highlights": [
+    "After a simulated crash at seven different points, restore-and-replay produced results identical to an uninterrupted run and to a deliberately naive O(n²) reference oracle.",
+    "A silent partition blocks the global watermark until an idle marker excludes it - and a returning partition can never move the watermark backwards.",
+    "Raising the disorder bound from 5 s to 30 s dropped late events from 4.7% to 0% while peak window state grew 329 → 554."
+  ]
+}

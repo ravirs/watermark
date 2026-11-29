@@ -1,0 +1,13 @@
+[project]
+name = "streamwin"
+version = "0.1.0"
+description = "Event-time windowed stream engine: watermarks, lateness, idle partitions, SQLite transactional checkpoints"
+requires-python = ">=3.11"
+dependencies = []          # standard library only
+
+[project.optional-dependencies]
+dev = ["pytest==8.4.2"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
