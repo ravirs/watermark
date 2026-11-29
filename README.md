@@ -13,7 +13,7 @@ Real event streams arrive late, out of order and sometimes twice. This engine se
 - A silent partition blocks the global watermark until an idle marker excludes it - and a returning partition can never move the watermark backwards.
 - Raising the disorder bound from 5 s to 30 s dropped late events from 4.7% to 0% while peak window state grew 329 → 554.
 
-Project page: https://ravirs.github.io/watermark/ · by [Ravindra Sawant](https://www.linkedin.com/in/ravindra-sawant-7164193/)
+Project page: https://ravirs.github.io/watermark/ · by [Ravindra Sawant](https://www.linkedin.com/in/ravindra-sawant-7164193/) · [all my work](https://ravirs.github.io/)
 <!-- standalone:end -->
 
 ## Overview
@@ -57,6 +57,8 @@ exactly-once. See [docs/architecture.md](docs/architecture.md).
 | Storage & data systems | [Strata](https://github.com/ravirs/strata) · [Tidelog](https://github.com/ravirs/tidelog) · [Floe](https://github.com/ravirs/floe) · [Flint](https://github.com/ravirs/flint) · [Warden](https://github.com/ravirs/warden) · [SnapshotDB](https://github.com/ravirs/snapshotdb) |
 | AI infrastructure | [Nearline](https://github.com/ravirs/nearline) · [KVPager](https://github.com/ravirs/kvpager) · [Batchwise](https://github.com/ravirs/batchwise) · [Steadyhand](https://github.com/ravirs/steadyhand) · [Toolgate](https://github.com/ravirs/toolgate) |
 | Distributed systems | [Quorum](https://github.com/ravirs/quorum) · [Tandem](https://github.com/ravirs/tandem) · [Burrow](https://github.com/ravirs/burrow) |
+
+Everything else I build (iOS apps, ML/AI tools): **https://ravirs.github.io/**
 
 *Built with [Claude Code](https://claude.com/claude-code) as an AI pair programmer from a written spec, then reviewed and verified with the acceptance tests and benchmarks above.*
 <!-- series:end -->
