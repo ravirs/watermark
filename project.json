@@ -150,5 +150,10 @@
     "After a simulated crash at seven different points, restore-and-replay produced results identical to an uninterrupted run and to a deliberately naive O(n²) reference oracle.",
     "A silent partition blocks the global watermark until an idle marker excludes it - and a returning partition can never move the watermark backwards.",
     "Raising the disorder bound from 5 s to 30 s dropped late events from 4.7% to 0% while peak window state grew 329 → 554."
-  ]
+  ],
+  "brand": "Watermark",
+  "slug": "watermark",
+  "description": "Event-time stream processor: windows, watermarks, lateness, exactly-once checkpoints",
+  "repo": "https://github.com/ravirs/watermark",
+  "page": "https://ravirs.github.io/watermark/"
 }
